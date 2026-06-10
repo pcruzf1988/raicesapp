@@ -1,0 +1,76 @@
+-- Enable RLS on all tables
+alter table public.profiles enable row level security;
+alter table public.products enable row level security;
+alter table public.product_photos enable row level security;
+alter table public.producer_badges enable row level security;
+alter table public.categories enable row level security;
+alter table public.badges enable row level security;
+alter table public.regions enable row level security;
+alter table public.inquiries enable row level security;
+
+-- profiles
+create policy "profiles_public_read"
+  on public.profiles for select
+  using (true);
+
+create policy "profiles_owner_insert"
+  on public.profiles for insert
+  with check (auth.uid() = id);
+
+create policy "profiles_owner_update"
+  on public.profiles for update
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+-- products
+create policy "products_public_read"
+  on public.products for select
+  using (true);
+
+create policy "products_owner_all"
+  on public.products for all
+  using (auth.uid() = producer_id)
+  with check (auth.uid() = producer_id);
+
+-- product_photos
+create policy "product_photos_public_read"
+  on public.product_photos for select
+  using (true);
+
+create policy "product_photos_owner_all"
+  on public.product_photos for all
+  using (
+    exists (
+      select 1 from public.products p
+      where p.id = product_photos.product_id
+        and p.producer_id = auth.uid()
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.products p
+      where p.id = product_photos.product_id
+        and p.producer_id = auth.uid()
+    )
+  );
+
+-- producer_badges
+create policy "producer_badges_public_read"
+  on public.producer_badges for select
+  using (true);
+
+create policy "producer_badges_owner_all"
+  on public.producer_badges for all
+  using (auth.uid() = producer_id)
+  with check (auth.uid() = producer_id);
+
+-- categories / badges / regions: read-only public
+create policy "categories_public_read" on public.categories for select using (true);
+create policy "badges_public_read" on public.badges for select using (true);
+create policy "regions_public_read" on public.regions for select using (true);
+
+-- inquiries: insert público anónimo, lectura solo service_role
+create policy "inquiries_anon_insert"
+  on public.inquiries for insert
+  with check (true);
+-- No select policy = no read access for anon/authenticated. Only service_role bypasses RLS.
