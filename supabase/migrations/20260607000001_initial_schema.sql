@@ -38,8 +38,6 @@ create table public.profiles (
   photo_url text,
   cooperative text,
   region_id uuid references public.regions(id),
-  latitude double precision,
-  longitude double precision,
   onboarding_completed boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -84,16 +82,17 @@ create table public.product_photos (
 
 create index product_photos_product_id_idx on public.product_photos(product_id);
 
--- inquiries (analytics-only, no PII)
+-- inquiries (analytics-only, no PII). Bounds guard against spoofed/oversized
+-- anonymous inserts since this table allows public INSERT (see RLS).
 create table public.inquiries (
   id uuid primary key default uuid_generate_v4(),
   producer_id uuid not null references public.profiles(id) on delete cascade,
-  items_count int not null,
-  total_amount numeric(12,2),
-  buyer_locality text,
-  buyer_province text,
-  device_type text,
-  referrer text,
+  items_count int not null check (items_count between 1 and 100),
+  total_amount numeric(12,2) check (total_amount is null or (total_amount >= 0 and total_amount <= 10000000)),
+  buyer_locality text check (buyer_locality is null or char_length(buyer_locality) <= 80),
+  buyer_province text check (buyer_province is null or char_length(buyer_province) <= 80),
+  device_type text check (device_type is null or char_length(device_type) <= 40),
+  referrer text check (referrer is null or char_length(referrer) <= 512),
   created_at timestamptz not null default now()
 );
 

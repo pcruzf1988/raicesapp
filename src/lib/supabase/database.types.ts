@@ -272,8 +272,6 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
-          latitude: number | null
-          longitude: number | null
           onboarding_completed: boolean
           phone: string
           photo_url: string | null
@@ -286,8 +284,6 @@ export type Database = {
           created_at?: string
           full_name: string
           id: string
-          latitude?: number | null
-          longitude?: number | null
           onboarding_completed?: boolean
           phone: string
           photo_url?: string | null
@@ -300,8 +296,6 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
-          latitude?: number | null
-          longitude?: number | null
           onboarding_completed?: boolean
           phone?: string
           photo_url?: string | null

@@ -9,9 +9,13 @@ alter table public.regions enable row level security;
 alter table public.inquiries enable row level security;
 
 -- profiles
+-- Public read is limited to producers who finished onboarding (phone and
+-- region are public on purpose: phone is the WhatsApp contact channel, region
+-- powers the proximity filter). The owner can always read their own row,
+-- including mid-onboarding.
 create policy "profiles_public_read"
   on public.profiles for select
-  using (true);
+  using (onboarding_completed = true or auth.uid() = id);
 
 create policy "profiles_owner_insert"
   on public.profiles for insert
@@ -55,14 +59,29 @@ create policy "product_photos_owner_all"
   );
 
 -- producer_badges
+-- Trust model: a producer may self-grant only badges that do NOT require
+-- verification, and never as `verified`. Verified status and any badge with
+-- requires_verification = true are granted exclusively by service_role
+-- (which bypasses RLS), i.e. an admin/verification workflow.
 create policy "producer_badges_public_read"
   on public.producer_badges for select
   using (true);
 
-create policy "producer_badges_owner_all"
-  on public.producer_badges for all
-  using (auth.uid() = producer_id)
-  with check (auth.uid() = producer_id);
+create policy "producer_badges_owner_insert"
+  on public.producer_badges for insert
+  with check (
+    auth.uid() = producer_id
+    and verified = false
+    and exists (
+      select 1 from public.badges b
+      where b.id = badge_id
+        and b.requires_verification = false
+    )
+  );
+
+create policy "producer_badges_owner_delete"
+  on public.producer_badges for delete
+  using (auth.uid() = producer_id);
 
 -- categories / badges / regions: read-only public
 create policy "categories_public_read" on public.categories for select using (true);
