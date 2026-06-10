@@ -1,3 +1,16 @@
+-- Table-level privileges. Required because config.toml sets
+-- auto_expose_new_tables = false: tables are NOT auto-granted to the Data API
+-- roles, so each table needs an explicit GRANT. RLS policies below still
+-- restrict which rows each role can touch — GRANT is the outer gate, RLS the inner.
+grant select on
+  public.categories, public.badges, public.regions,
+  public.profiles, public.products, public.product_photos, public.producer_badges
+  to anon, authenticated;
+grant insert, update on public.profiles to authenticated;
+grant insert, update, delete on public.products, public.product_photos to authenticated;
+grant insert, delete on public.producer_badges to authenticated;
+grant insert on public.inquiries to anon, authenticated;
+
 -- Enable RLS on all tables
 alter table public.profiles enable row level security;
 alter table public.products enable row level security;
