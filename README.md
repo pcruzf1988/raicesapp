@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Raíces 🌱
 
-## Getting Started
+Marketplace agroecológico que conecta productores campesino-indígenas con
+consumidores. PWA mobile-first, directo del productor a tu mesa. Foco inicial:
+Jujuy.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, TypeScript) — note: this version renames the
+  `middleware` convention to `proxy` (`src/proxy.ts`).
+- **Supabase** (Postgres + Auth + Storage + RLS)
+- **Tailwind CSS v4** (CSS-first `@theme`, no `tailwind.config.ts`) — design
+  tokens live in `src/app/globals.css`.
+- **Zustand**, **react-hook-form**, **Zod v4**
+- **Vitest** (unit) + **Playwright** (e2e)
+
+UI primitives (`Button`/`Input`/`Label`) are hand-rolled with `cva` in the
+Raíces palette under `src/components/ui/` rather than pulled from shadcn.
+
+## Setup
+
+Requires Docker (for the local Supabase stack).
 
 ```bash
+npm install
+npx supabase start            # boots Postgres + Auth + Studio in Docker
+cp .env.local.example .env.local
+# Fill .env.local with the keys printed by `supabase start`:
+#   NEXT_PUBLIC_SUPABASE_ANON_KEY = the Publishable key (sb_publishable_...)
+#   SUPABASE_SERVICE_ROLE_KEY     = the Secret key (sb_secret_...)
+npm run db:types              # generate src/lib/supabase/database.types.ts
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Supabase Studio runs at
+[http://127.0.0.1:54323](http://127.0.0.1:54323).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> **Auth keys:** recent Supabase CLI versions emit the new Publishable/Secret
+> key format instead of the classic anon/service_role JWTs. The Publishable key
+> is safe for the browser and goes in `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Database
 
-## Learn More
+Migrations live in `supabase/migrations/` (schema, RLS policies, seeds). Apply
+or rebuild the local DB with:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx supabase db reset
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+RLS notes: public read is open for catalog tables and onboarded producer
+profiles (phone is the WhatsApp contact channel by design); producers can only
+self-claim badges that don't require verification; `inquiries` is insert-only
+for anonymous visitors and readable only by `service_role`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tests
 
-## Deploy on Vercel
+```bash
+npm run test        # unit (vitest, watch)
+npm run test:run    # unit (single run)
+npm run test:e2e    # e2e (playwright) — needs the Supabase stack running
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project docs
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `docs/superpowers/specs/` (design) and `docs/superpowers/plans/`
+(implementation plan).
