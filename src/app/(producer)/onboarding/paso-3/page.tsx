@@ -38,6 +38,9 @@ export default function Paso3Page() {
   })
 
   useEffect(() => {
+    // Don't bounce to paso-1 while finalizing: completeOnboarding calls reset(),
+    // which clears step1/step2 and would otherwise re-trigger this guard.
+    if (submitting) return
     if (!step1 || !step2) {
       router.replace('/onboarding/paso-1')
       return
@@ -51,7 +54,7 @@ export default function Paso3Page() {
       .select('id, name, description, color')
       .eq('requires_verification', false)
       .then(({ data }) => setBadges(data ?? []))
-  }, [step1, step2, router])
+  }, [step1, step2, router, submitting])
 
   function toggleBadge(id: string) {
     setSelected((prev) =>
