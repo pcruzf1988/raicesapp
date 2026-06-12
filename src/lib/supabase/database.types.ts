@@ -209,7 +209,7 @@ export type Database = {
         Row: {
           category_id: string
           created_at: string
-          description: string
+          description: string | null
           id: string
           is_seasonal: boolean
           is_visible: boolean
@@ -223,7 +223,7 @@ export type Database = {
         Insert: {
           category_id: string
           created_at?: string
-          description: string
+          description?: string | null
           id?: string
           is_seasonal?: boolean
           is_visible?: boolean
@@ -237,7 +237,7 @@ export type Database = {
         Update: {
           category_id?: string
           created_at?: string
-          description?: string
+          description?: string | null
           id?: string
           is_seasonal?: boolean
           is_visible?: boolean
