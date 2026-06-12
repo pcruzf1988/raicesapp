@@ -37,7 +37,7 @@ export default async function ProducerDashboard() {
           href="/productor/productos"
           className="block rounded-lg border border-raices-wheat bg-raices-cream-soft p-4 text-raices-cacao"
         >
-          📦 Mis productos (próximamente)
+          📦 Mis productos
         </Link>
         <Link
           href="/productor/perfil"
