@@ -77,3 +77,90 @@ export async function productById(id: string): Promise<ProductDetail | null> {
     .single()
   return (data as unknown as ProductDetail) ?? null
 }
+
+export type Category = { id: string; slug: string; name: string; icon: string }
+
+export async function listCategories(): Promise<Category[]> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('categories')
+    .select('id, slug, name, icon')
+    .order('name')
+  return data ?? []
+}
+
+export async function categoryBySlug(slug: string): Promise<Category | null> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('categories')
+    .select('id, slug, name, icon')
+    .eq('slug', slug)
+    .single()
+  return data ?? null
+}
+
+export async function productsByCategory(
+  categoryId: string
+): Promise<CatalogProduct[]> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('products')
+    .select(PRODUCT_SELECT)
+    .eq('is_visible', true)
+    .eq('category_id', categoryId)
+    .order('created_at', { ascending: false })
+  return (data ?? []) as unknown as CatalogProduct[]
+}
+
+export type ProducerListItem = {
+  id: string
+  full_name: string
+  cooperative: string | null
+  regions: { province: string; locality: string } | null
+}
+
+export async function listProducers(): Promise<ProducerListItem[]> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('profiles')
+    .select('id, full_name, cooperative, regions(province, locality)')
+    .eq('onboarding_completed', true)
+  const producers = (data ?? []) as unknown as ProducerListItem[]
+  // No featured producers — shuffle for fairness (design spec §2).
+  for (let i = producers.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[producers[i], producers[j]] = [producers[j], producers[i]]
+  }
+  return producers
+}
+
+export type ProducerProfile = {
+  id: string
+  full_name: string
+  bio: string | null
+  cooperative: string | null
+  regions: { province: string; locality: string } | null
+}
+
+export async function producerById(
+  id: string
+): Promise<{ producer: ProducerProfile; products: CatalogProduct[] } | null> {
+  const supabase = await createClient()
+  const { data: producer } = await supabase
+    .from('profiles')
+    .select('id, full_name, bio, cooperative, regions(province, locality)')
+    .eq('id', id)
+    .eq('onboarding_completed', true)
+    .single()
+  if (!producer) return null
+  const { data: products } = await supabase
+    .from('products')
+    .select(PRODUCT_SELECT)
+    .eq('producer_id', id)
+    .eq('is_visible', true)
+    .order('created_at', { ascending: false })
+  return {
+    producer: producer as unknown as ProducerProfile,
+    products: (products ?? []) as unknown as CatalogProduct[],
+  }
+}
