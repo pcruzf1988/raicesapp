@@ -1,9 +1,31 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { productById } from '@/lib/services/catalog.service'
 import { productPhotoUrl } from '@/lib/storage/url'
 import { deriveAvailability, availabilityLabel } from '@/lib/domain/product'
 import { AddToCart } from '@/components/consumer/add-to-cart'
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
+  const { id } = await params
+  const product = await productById(id)
+  if (!product) return { title: 'Producto' }
+  const cover = product.product_photos[0]
+  return {
+    title: product.title,
+    description:
+      product.description ??
+      `${product.title} de ${product.profiles?.full_name ?? 'un productor de Raíces'}.`,
+    openGraph: {
+      title: product.title,
+      images: cover ? [productPhotoUrl(cover.storage_path)] : undefined,
+    },
+  }
+}
 
 export default async function ProductoDetailPage({
   params,

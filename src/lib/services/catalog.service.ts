@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 
 // Read model for public catalog surfaces. Uses the server client (anon) so
@@ -64,7 +65,10 @@ export type ProductDetail = {
     | null
 }
 
-export async function productById(id: string): Promise<ProductDetail | null> {
+// cache(): generateMetadata and the page share a single query per request.
+export const productById = cache(async function productById(
+  id: string
+): Promise<ProductDetail | null> {
   const supabase = await createClient()
   const { data } = await supabase
     .from('products')
@@ -76,7 +80,7 @@ export async function productById(id: string): Promise<ProductDetail | null> {
     .eq('id', id)
     .single()
   return (data as unknown as ProductDetail) ?? null
-}
+})
 
 export type Category = { id: string; slug: string; name: string; icon: string }
 
@@ -89,7 +93,9 @@ export async function listCategories(): Promise<Category[]> {
   return data ?? []
 }
 
-export async function categoryBySlug(slug: string): Promise<Category | null> {
+export const categoryBySlug = cache(async function categoryBySlug(
+  slug: string
+): Promise<Category | null> {
   const supabase = await createClient()
   const { data } = await supabase
     .from('categories')
@@ -97,7 +103,7 @@ export async function categoryBySlug(slug: string): Promise<Category | null> {
     .eq('slug', slug)
     .single()
   return data ?? null
-}
+})
 
 export async function productsByCategory(
   categoryId: string
@@ -142,7 +148,7 @@ export type ProducerProfile = {
   regions: { province: string; locality: string } | null
 }
 
-export async function producerById(
+export const producerById = cache(async function producerById(
   id: string
 ): Promise<{ producer: ProducerProfile; products: CatalogProduct[] } | null> {
   const supabase = await createClient()
@@ -163,4 +169,4 @@ export async function producerById(
     producer: producer as unknown as ProducerProfile,
     products: (products ?? []) as unknown as CatalogProduct[],
   }
-}
+})
