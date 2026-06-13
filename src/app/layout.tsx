@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { fontDisplay, fontHeading, fontBody } from '@/styles/fonts'
 import { SITE_URL } from '@/lib/config'
+import { ServiceWorkerRegister } from '@/components/pwa/sw-register'
 import './globals.css'
 
 const description =
@@ -38,7 +39,10 @@ export default function RootLayout({
       lang="es-AR"
       className={`${fontDisplay.variable} ${fontHeading.variable} ${fontBody.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <ServiceWorkerRegister />
+      </body>
     </html>
   )
 }
