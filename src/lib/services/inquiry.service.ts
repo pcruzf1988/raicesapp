@@ -6,14 +6,16 @@ type InquiryPayload = {
   buyer_province: string | null
 }
 
-// Fire-and-forget: a failed analytics write must never block sending the order.
+// Records the order for analytics. Awaited before navigating to WhatsApp so the
+// request is actually dispatched (a non-awaited fetch is dropped once the page
+// starts navigating away). Errors are swallowed — analytics must never block
+// the order from being sent.
 export async function recordInquiry(payload: InquiryPayload): Promise<void> {
   try {
     await fetch('/api/inquiries', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-      keepalive: true,
     })
   } catch {
     // ignored on purpose

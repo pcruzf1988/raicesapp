@@ -1,9 +1,23 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import {
   categoryBySlug,
   productsByCategory,
 } from '@/lib/services/catalog.service'
 import { ConsumerProductCard } from '@/components/consumer/product-card'
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
+  const { slug } = await params
+  const category = await categoryBySlug(slug)
+  return {
+    title: category?.name ?? 'Categoría',
+    description: `Productos agroecológicos de ${category?.name ?? 'esta categoría'} en Raíces.`,
+  }
+}
 
 export default async function CategoriaPage({
   params,

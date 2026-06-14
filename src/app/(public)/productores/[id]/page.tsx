@@ -1,6 +1,23 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { producerById } from '@/lib/services/catalog.service'
 import { ConsumerProductCard } from '@/components/consumer/product-card'
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}): Promise<Metadata> {
+  const { id } = await params
+  const data = await producerById(id)
+  if (!data) return { title: 'Productor' }
+  return {
+    title: data.producer.full_name,
+    description:
+      data.producer.bio ??
+      `Productos agroecológicos de ${data.producer.full_name} en Raíces.`,
+  }
+}
 
 export default async function ProductorPublicoPage({
   params,
