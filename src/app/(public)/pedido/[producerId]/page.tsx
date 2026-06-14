@@ -61,7 +61,7 @@ export default function PedidoPage() {
 
   const total = cartTotal(cart.items)
 
-  function handleSend() {
+  async function handleSend() {
     if (!cart) return
     setBuyerInfo(producerId, {
       buyerName,
@@ -70,7 +70,7 @@ export default function PedidoPage() {
       deliveryAddress,
       notes,
     })
-    recordInquiry(
+    await recordInquiry(
       buildInquiryPayload(producerId, cart.items, {
         buyerLocality: buyerLocality || undefined,
         buyerProvince: buyerProvince || undefined,
